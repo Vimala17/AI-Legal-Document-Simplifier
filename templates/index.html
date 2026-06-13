@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Legal Document Simplifier</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --studio-bg:radial-gradient(circle at 80% 20%,#f4eae1 0%,#e3d3c4 100%);
+    --glass-panel:rgba(255,255,255,.28);
+    --glass-border:rgba(255,255,255,.65);
+    --glass-shadow:rgba(54,43,33,.12);
+    --text-main:#2b2219;
+    --text-sub:#75685a;
+    --liquid-purple:linear-gradient(135deg,#a061ff 0%,#6f26ff 100%);
+    --liquid-teal:linear-gradient(135deg,#2aeecb 0%,#0fa193 100%);
+    --risk-red:#ff597b;
+    --risk-orange:#ff9f43;
+    --risk-green:#10b981;
+}
+
+*{
+    box-sizing:border-box;
+    margin:0;
+    padding:0;
+    font-family:'Plus Jakarta Sans',sans-serif;
+}
+
+body{
+    background:var(--studio-bg);
+    color:var(--text-main);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:40px 20px;
+}
+
+.app-mainframe{
+    display:flex;
+    width:100%;
+    max-width:1400px;
+    gap:25px;
+}
+
+.glass-sidebar{
+    width:115px;
+    background:var(--glass-panel);
+    backdrop-filter:blur(25px) saturate(140%);
+    border:2px solid var(--glass-border);
+    border-radius:28px;
+    padding:25px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:18px;
+    box-shadow:0 30px 60px var(--glass-shadow);
+}
+
+.nav-node{
+    width:90px;
+    min-height:62px;
+    border-radius:18px;
+    border:1px solid var(--glass-border);
+    background:rgba(255,255,255,.4);
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:5px;
+    font-size:20px;
+    font-weight:800;
+    color:var(--text-main);
+    transition:.25s;
+}
+
+.nav-node small{
+    font-size:11px;
+    color:var(--text-sub);
+    font-weight:800;
+}
+
+.nav-node.active{
+    background:var(--liquid-purple);
+    color:white;
+    transform:scale(1.04);
+    box-shadow:0 10px 20px rgba(111,38,255,.35);
+}
+
+.nav-node.active small{
+    color:white;
+}
+
+.glass-deck{
+    flex:1;
+    background:var(--glass-panel);
+    backdrop-filter:blur(30px) saturate(150%);
+    border:2px solid var(--glass-border);
+    border-radius:36px;
+    padding:40px;
+    box-shadow:0 40px 90px var(--glass-shadow);
+}
+
+header{
+    margin-bottom:28px;
+}
+
+h1{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+.sub-text{
+    color:var(--text-sub);
+    line-height:1.7;
+    max-width:950px;
+}
+
+.app-view-panel{
+    display:none;
+}
+
+.active-view{
+    display:block;
+}
+
+.input-workspace{
+    display:grid;
+    grid-template-columns:360px 1fr;
+    gap:22px;
+    align-items:stretch;
+    margin-top:20px;
+}
+
+.upload-box{
+    min-height:245px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    border:2px dashed rgba(111,38,255,.45);
+    background:rgba(255,255,255,.42);
+    border-radius:28px;
+    padding:28px 22px;
+    text-align:center;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.upload-box:hover{
+    border-color:#6f26ff;
+    background:rgba(255,255,255,.58);
+    transform:translateY(-3px);
+}
+
+.upload-icon{
+    width:68px;
+    height:68px;
+    border-radius:22px;
+    background:var(--liquid-purple);
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+    margin-bottom:16px;
+}
+
+.upload-box h3{
+    font-family:'Space Grotesk',sans-serif;
+    font-size:22px;
+    margin-bottom:10px;
+}
+
+.upload-box p{
+    color:var(--text-sub);
+    font-size:14px;
+    line-height:1.7;
+}
+
+.supported-files,.file-name{
+    margin-top:14px;
+    font-size:12px;
+    font-weight:800;
+    color:#6f26ff;
+}
+
+input[type="file"]{
+    display:none;
+}
+
+.textarea-label{
+    font-size:13px;
+    font-weight:800;
+    color:var(--text-sub);
+    margin-bottom:10px;
+    display:block;
+}
+
+textarea{
+    width:100%;
+    height:245px;
+    padding:24px;
+    background:rgba(255,255,255,.48);
+    border:2px solid var(--glass-border);
+    border-radius:28px;
+    font-size:15px;
+    color:var(--text-main);
+    line-height:1.8;
+    resize:vertical;
+    outline:none;
+}
+
+textarea:focus{
+    border-color:#6f26ff;
+    background:rgba(255,255,255,.58);
+}
+
+.action-flex-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:20px;
+    flex-wrap:wrap;
+    gap:12px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+}
+
+.btn-secondary-liquid{
+    background:var(--liquid-teal);
+    color:white;
+    padding:14px 30px;
+    min-width:170px;
+    font-size:14px;
+    font-weight:800;
+    border-radius:30px;
+}
+
+.btn-clear{
+    background:transparent;
+    border:1px solid var(--text-sub);
+    color:var(--text-main);
+    padding:13px 24px;
+    font-size:14px;
+    font-weight:700;
+    border-radius:30px;
+}
+
+.stats-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:16px;
+    margin-top:25px;
+}
+
+.stat-card{
+    background:rgba(255,255,255,.38);
+    border:2px solid var(--glass-border);
+    border-radius:22px;
+    padding:18px;
+}
+
+.stat-card span{
+    color:var(--text-sub);
+    font-size:12px;
+    font-weight:800;
+}
+
+.stat-card h3{
+    font-size:20px;
+    margin-top:8px;
+    font-family:'Space Grotesk',sans-serif;
+}
+
+.glass-row-block{
+    width:100%;
+    background:rgba(255,255,255,.35);
+    border:2px solid var(--glass-border);
+    border-radius:24px;
+    padding:26px;
+    margin-top:22px;
+}
+
+.glass-row-block h2{
+    margin-bottom:14px;
+    font-family:'Space Grotesk',sans-serif;
+}
+
+.risk-high{color:var(--risk-red);}
+.risk-medium{color:var(--risk-orange);}
+.risk-low{color:var(--risk-green);}
+
+.bar-green{background:var(--risk-green);}
+.bar-orange{background:var(--risk-orange);}
+.bar-red{background:var(--risk-red);}
+
+.progress-track{
+    width:100%;
+    height:13px;
+    background:rgba(255,255,255,.45);
+    border-radius:20px;
+    overflow:hidden;
+    margin-top:12px;
+}
+
+.progress-fill{
+    height:100%;
+    border-radius:20px;
+}
+
+.risk-item,.clause-item{
+    background:rgba(255,255,255,.4);
+    border:1px solid var(--glass-border);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:14px;
+    line-height:1.6;
+}
+
+.risk-item{
+    border-left:5px solid var(--risk-red);
+}
+
+.clause-item{
+    border-left:5px solid #6f26ff;
+}
+
+.keyword-pill{
+    display:inline-block;
+    background:rgba(111,38,255,.12);
+    color:#4b16b8;
+    border:1px solid rgba(111,38,255,.25);
+    border-radius:30px;
+    padding:9px 14px;
+    font-weight:800;
+    margin:6px;
+    font-size:13px;
+}
+
+.history-row{
+    background:rgba(255,255,255,.38);
+    border:1px solid var(--glass-border);
+    border-radius:18px;
+    padding:18px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+}
+
+.history-subtitle{
+    color:var(--text-sub);
+    margin-top:6px;
+}
+
+.error-box{
+    border-left:5px solid var(--risk-red);
+    color:#8a1230;
+}
+
+.copy-btn{
+    margin-top:18px;
+    background:var(--liquid-purple);
+    color:white;
+    padding:12px 24px;
+    font-weight:800;
+    border-radius:30px;
+    margin-right:10px;
+}
+
+.empty-state{
+    text-align:center;
+    color:var(--text-sub);
+    padding:45px 20px;
+}
+
+.empty-icon{
+    font-size:42px;
+    margin-bottom:10px;
+}
+
+meter{
+    width:100%;
+    height:30px;
+    margin-top:10px;
+}
+
+.loader-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.55);
+    backdrop-filter:blur(12px);
+    z-index:9999;
+    align-items:center;
+    justify-content:center;
+}
+
+.loader-box{
+    width:360px;
+    background:rgba(255,255,255,.92);
+    border-radius:28px;
+    padding:32px;
+    text-align:center;
+}
+
+.spinner{
+    width:48px;
+    height:48px;
+    border:5px solid rgba(111,38,255,.15);
+    border-top:5px solid #6f26ff;
+    border-radius:50%;
+    margin:0 auto 18px;
+    animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+    to{transform:rotate(360deg);}
+}
+
+.chat-box{
+    height:420px;
+    overflow-y:auto;
+    background:rgba(255,255,255,.25);
+    padding:20px;
+    border-radius:22px;
+    margin-bottom:16px;
+}
+
+.chat-input-row{
+    display:flex;
+    gap:12px;
+}
+
+.chat-input-row input{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:16px;
+    outline:none;
+    background:rgba(255,255,255,.6);
+    font-size:15px;
+}
+
+.user-msg{
+    text-align:right;
+    margin-bottom:15px;
+}
+
+.ai-msg{
+    text-align:left;
+    margin-bottom:15px;
+}
+
+.user-bubble{
+    display:inline-block;
+    background:#6f26ff;
+    color:white;
+    padding:12px 16px;
+    border-radius:18px;
+    max-width:80%;
+}
+
+.ai-bubble{
+    display:inline-block;
+    background:rgba(255,255,255,.6);
+    padding:12px 16px;
+    border-radius:18px;
+    max-width:85%;
+    line-height:1.7;
+}
+
+@media print{
+    .glass-sidebar,form,.copy-btn,.upload-box{
+        display:none;
+    }
+    body{
+        background:white;
+        padding:0;
+    }
+    .glass-deck{
+        box-shadow:none;
+        border:none;
+    }
+}
+
+@media(max-width:1100px){
+    .input-workspace{
+        grid-template-columns:1fr;
+    }
+}
+
+@media(max-width:1000px){
+    .stats-grid{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+@media(max-width:900px){
+    .app-mainframe{
+        flex-direction:column;
+    }
+    .glass-sidebar{
+        width:100%;
+        flex-direction:row;
+        justify-content:center;
+        flex-wrap:wrap;
+    }
+    h1{
+        font-size:30px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="loader-overlay" id="loadingOverlay">
+    <div class="loader-box">
+        <div class="spinner"></div>
+        <h2>Analyzing Legal Document...</h2>
+        <p>Detecting risks...</p>
+        <p>Extracting clauses...</p>
+        <p>Generating simple summary...</p>
+    </div>
+</div>
+
+<div class="app-mainframe">
+
+    <div class="glass-sidebar">
+        <div class="nav-node active" id="btnViewAnalyzer" onclick="switchView('analyzer')">
+            📥 <small>Analyzer</small>
+        </div>
+
+        <div class="nav-node" id="btnViewRisk" onclick="switchView('risk')">
+            ⚖️ <small>Risks</small>
+        </div>
+
+        <div class="nav-node" id="btnViewAnalytics" onclick="switchView('analytics')">
+            📊 <small>Analytics</small>
+        </div>
+
+        <div class="nav-node" id="btnViewHistory" onclick="switchView('history')">
+            📂 <small>History</small>
+        </div>
+
+        <div class="nav-node" id="btnViewChat" onclick="switchView('chat')">
+            🤖 <small>Assistant</small>
+        </div>
+    </div>
+
+    <div class="glass-deck" id="resultArea">
+
+        <header>
+            <h1>AI Legal Document Simplifier</h1>
+        </header>
+
+        <div id="viewAnalyzer" class="app-view-panel active-view">
+
+            <form method="POST" action="/" enctype="multipart/form-data" onsubmit="showLoader()">
+
+                <div class="input-workspace">
+
+                    <label class="upload-box" for="legalFile">
+                        <div class="upload-icon">☁️</div>
+                        <h3>Upload Legal Document</h3>
+                        <p>Click to browse and load a legal text file directly into the workspace.</p>
+                        <div class="supported-files">TXT • MD • HTML • JSON • CSV</div>
+                        <div class="file-name" id="fileNameText">
+                            {% if uploaded_filename %}Loaded: {{ uploaded_filename }}{% else %}No file selected{% endif %}
+                        </div>
+                    </label>
+
+                    <div class="text-input-panel">
+                        <label class="textarea-label">Paste Legal Text Here</label>
+
+                        <textarea
+                            name="legal_text"
+                            id="legalText"
+                            placeholder="Paste contract, rental agreement, employment agreement, privacy policy, or terms here..."
+                            required>{{ original }}</textarea>
+                    </div>
+
+                </div>
+
+                <input
+                    type="file"
+                    id="legalFile"
+                    name="legal_file"
+                    accept=".txt,.md,.html,.json,.csv"
+                    onchange="readUploadedFile(event)"
+                >
+
+                <div class="action-flex-bar">
+                    <button type="button" class="btn-clear" onclick="clearText()">Clear</button>
+
+                    <div>
+                        <button type="button" class="btn-clear" onclick="addSampleText()">Add Sample</button>
+                        <button type="submit" class="btn-secondary-liquid">Simplify Matrix</button>
+                    </div>
+                </div>
+            </form>
+
+            <div class="glass-row-block">
+                <h2>Supported Document Types</h2>
+                <span class="keyword-pill">Employment Contract</span>
+                <span class="keyword-pill">Rental Agreement</span>
+                <span class="keyword-pill">Terms of Service</span>
+                <span class="keyword-pill">Privacy Policy</span>
+                <span class="keyword-pill">Insurance Policy</span>
+            </div>
+
+            {% if error %}
+            <div class="glass-row-block error-box">
+                <h2>Error</h2>
+                <p>{{ error }}</p>
+            </div>
+            {% endif %}
+
+            {% if simplified or summary or risks %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Document Type</span>
+                    <h3>{{ document_type }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Risk Score</span>
+                    <h3 class="{% if risk_score == 'High' %}risk-high{% elif risk_score == 'Medium' %}risk-medium{% else %}risk-low{% endif %}">
+                        {{ risk_score }}
+                    </h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Risk Percentage</span>
+                    <h3>{{ risk_percentage }}%</h3>
+                    <div class="progress-track">
+                        <div class="progress-fill
+                            {% if risk_percentage <= 30 %}bar-green
+                            {% elif risk_percentage <= 70 %}bar-orange
+                            {% else %}bar-red{% endif %}"
+                            style="width:{{ risk_percentage }}%;">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <span>AI Confidence</span>
+                    <h3>{{ confidence_score }}%</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Processing Time</span>
+                    <h3>{{ processing_time }} sec</h3>
+                </div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Word Count</span>
+                    <h3>{{ word_count }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Reading Time</span>
+                    <h3>{{ reading_time }} min</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Total Documents</span>
+                    <h3>{{ history|length }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Key Clauses</span>
+                    <h3>{{ key_clauses|length }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Detected Risks</span>
+                    <h3>{{ risks|length }}</h3>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if summary or simplified %}
+            <div class="glass-row-block">
+                <h2>AI Deep Analysis</h2>
+
+                {% if summary %}
+                <p style="line-height:1.8;margin-bottom:18px;">
+                    <b>Executive Summary:</b><br>
+                    {{ summary }}
+                </p>
+                {% endif %}
+
+                {% if simplified %}
+                <div style="line-height:1.8;">
+                    <b>Plain English Explanation:</b><br><br>
+                    {{ simplified | safe }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if original and simplified %}
+            <div class="glass-row-block">
+                <h2>Original Source Reference</h2>
+                <div style="opacity:.75;line-height:1.8;">
+                    {{ original }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if key_clauses %}
+            <div class="glass-row-block">
+                <h2>Important Clauses</h2>
+                {% for clause in key_clauses %}
+                    <div class="clause-item">{{ clause }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if risks %}
+            <div class="glass-row-block">
+                <h2>Detected Risks</h2>
+                {% for risk in risks %}
+                    <div class="risk-item">{{ risk }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if detected_keywords %}
+            <div class="glass-row-block">
+                <h2>Detected Risk Keywords</h2>
+                {% for keyword in detected_keywords %}
+                    <span class="keyword-pill">{{ keyword }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            {% if simplified or summary or risks %}
+                <button class="copy-btn" onclick="copyOutput()">Copy AI Output</button>
+                <button class="copy-btn" onclick="window.print()">Download Report</button>
+            {% endif %}
+
+            {% if not simplified and not error %}
+            <div class="glass-row-block empty-state">
+                <div class="empty-icon">⚖️</div>
+                <h2>No Output Yet</h2>
+                <p>Paste or upload legal text and click Simplify Matrix.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div id="viewRisk" class="app-view-panel">
+            {% if simplified or summary or risks %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Risk Score</span>
+                    <h3>{{ risk_score }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Risk Percentage</span>
+                    <h3>{{ risk_percentage }}%</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Detected Risks</span>
+                    <h3>{{ risks|length }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Risk Keywords</span>
+                    <h3>{{ detected_keywords|length }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>AI Confidence</span>
+                    <h3>{{ confidence_score }}%</h3>
+                </div>
+            </div>
+
+            <div class="glass-row-block">
+                <h2>Risk Meter</h2>
+                <meter min="0" max="100" value="{{ risk_percentage }}"></meter>
+            </div>
+
+            {% if risks %}
+            <div class="glass-row-block">
+                <h2>Detected Risks</h2>
+                {% for risk in risks %}
+                    <div class="risk-item">{{ risk }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="glass-row-block empty-state">
+                <div class="empty-icon">⚠️</div>
+                <h2>No Risk Data Yet</h2>
+                <p>Analyze one legal document first.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div id="viewAnalytics" class="app-view-panel">
+            {% if simplified or summary or risks %}
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span>Total Documents</span>
+                    <h3>{{ history|length }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Word Count</span>
+                    <h3>{{ word_count }}</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Reading Time</span>
+                    <h3>{{ reading_time }} min</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>Processing Time</span>
+                    <h3>{{ processing_time }} sec</h3>
+                </div>
+
+                <div class="stat-card">
+                    <span>AI Confidence</span>
+                    <h3>{{ confidence_score }}%</h3>
+                </div>
+            </div>
+            {% else %}
+            <div class="glass-row-block empty-state">
+                <div class="empty-icon">📊</div>
+                <h2>No Analytics Yet</h2>
+                <p>Submit legal text to generate analytics.</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div id="viewHistory" class="app-view-panel">
+            <div class="glass-row-block">
+                <h2>Analysis History</h2>
+
+                {% if history %}
+                    {% for item in history %}
+                    <div class="history-row">
+                        <div>
+                            <b>{{ item.document_type }}</b>
+                            <p class="history-subtitle">
+                                {{ item.word_count }} words analyzed
+                            </p>
+                        </div>
+
+                        <div>
+                            <b>{{ item.risk_score }}</b>
+                            <p class="history-subtitle">
+                                {{ item.risk_percentage }}% risk
+                            </p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                <div class="empty-state">
+                    <div class="empty-icon">📂</div>
+                    <h2>No Documents Analyzed Yet</h2>
+                    <p>Upload your first legal document to build history.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div id="viewChat" class="app-view-panel">
+            <div class="glass-row-block">
+                <h2>AI Legal Assistant</h2>
+                <p class="sub-text">
+                    Ask questions about contracts, clauses, risk score, indemnity, arbitration, termination, privacy, and legal terms.
+                </p>
+
+                <div id="chatMessages" class="chat-box">
+                    <div class="ai-msg">
+                        <div class="ai-bubble">
+                            Hi! Ask me any question about legal documents. I will explain it in simple English.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chat-input-row">
+                    <input
+                        id="chatInput"
+                        type="text"
+                        placeholder="Example: What does indemnify mean?"
+                        onkeydown="handleChatEnter(event)"
+                    >
+
+                    <button class="btn-secondary-liquid" onclick="askLegalBot()">
+                        Ask AI
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+function clearText(){
+    document.getElementById("legalText").value="";
+    document.getElementById("fileNameText").innerText="No file selected";
+    document.getElementById("legalFile").value="";
+}
+
+function addSampleText(){
+    document.getElementById("legalText").value =
+`The employee agrees not to work with any competing company for two years after leaving the organization. The employee shall indemnify the company against all losses, damages, legal costs, and claims. The company may terminate this agreement for convenience at any time without giving any reason. Any disputes shall be resolved only through arbitration.`;
+    document.getElementById("fileNameText").innerText="Sample text loaded";
+}
+
+function readUploadedFile(event){
+    const file=event.target.files[0];
+    if(!file) return;
+
+    const allowed=["txt","md","html","json","csv"];
+    const ext=file.name.split(".").pop().toLowerCase();
+
+    if(!allowed.includes(ext)){
+        alert("Only .txt, .md, .html, .json, and .csv files are supported.");
+        event.target.value="";
+        return;
+    }
+
+    const reader=new FileReader();
+
+    reader.onload=function(e){
+        document.getElementById("legalText").value=e.target.result;
+        document.getElementById("fileNameText").innerText="Loaded: "+file.name;
+    };
+
+    reader.onerror=function(){
+        alert("File reading failed. Please paste the text manually.");
+    };
+
+    reader.readAsText(file);
+}
+
+function copyOutput(){
+    const text=document.getElementById("resultArea").innerText;
+    navigator.clipboard.writeText(text);
+    alert("AI output copied!");
+}
+
+function switchView(view){
+    document.querySelectorAll(".app-view-panel").forEach(panel=>{
+        panel.classList.remove("active-view");
+    });
+
+    document.querySelectorAll(".nav-node").forEach(node=>{
+        node.classList.remove("active");
+    });
+
+    document
+        .getElementById("view"+view.charAt(0).toUpperCase()+view.slice(1))
+        .classList.add("active-view");
+
+    document
+        .getElementById("btnView"+view.charAt(0).toUpperCase()+view.slice(1))
+        .classList.add("active");
+}
+
+function showLoader(){
+    document.getElementById("loadingOverlay").style.display="flex";
+}
+
+function handleChatEnter(event){
+    if(event.key==="Enter"){
+        askLegalBot();
+    }
+}
+
+async function askLegalBot(){
+    const input=document.getElementById("chatInput");
+    const question=input.value.trim();
+
+    if(!question) return;
+
+    const chat=document.getElementById("chatMessages");
+
+    chat.innerHTML += `
+        <div class="user-msg">
+            <div class="user-bubble">${question}</div>
+        </div>
+    `;
+
+    input.value="";
+
+    chat.innerHTML += `
+        <div class="ai-msg" id="typingMsg">
+            <div class="ai-bubble">Typing...</div>
+        </div>
+    `;
+
+    chat.scrollTop=chat.scrollHeight;
+
+    try{
+        const response=await fetch("/chat",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                question:question
+            })
+        });
+
+        const data=await response.json();
+
+        document.getElementById("typingMsg").remove();
+
+        chat.innerHTML += `
+            <div class="ai-msg">
+                <div class="ai-bubble">${data.answer}</div>
+            </div>
+        `;
+
+        chat.scrollTop=chat.scrollHeight;
+
+    }catch(error){
+        document.getElementById("typingMsg").remove();
+
+        chat.innerHTML += `
+            <div class="ai-msg">
+                <div class="ai-bubble">Error connecting to AI Assistant.</div>
+            </div>
+        `;
+    }
+}
+</script>
+
+</body>
+</html>

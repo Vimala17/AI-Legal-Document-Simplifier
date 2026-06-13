@@ -1,0 +1,66 @@
+{
+  "formatting_rules": [
+    "Use simple English.",
+    "Replace legal jargon using the provided jargon_dictionary strictly.",
+    "Break long complex sentences into short, direct sentences.",
+    "Use bullet points whenever possible.",
+    "Explain implications clearly using 'What this means for YOU:'.",
+    "Highlight risky or one-sided clauses.",
+    "Explain the purpose of each important clause.",
+    "Keep explanations understandable for non-lawyers.",
+    "Add a short summary at the beginning.",
+    "Assign a clear risk score: Low, Medium, or High."
+  ],
+
+  "risk_detection_rules": {
+    "non-compete": {
+      "risk_level": "High",
+      "description": "Prevents you from working in your field after leaving the company."
+    },
+
+    "indemnify": {
+      "risk_level": "Medium",
+      "description": "You may be responsible for paying financial losses, damages, or legal costs."
+    },
+
+    "arbitration": {
+      "risk_level": "Medium",
+      "description": "You may lose the right to take disputes to a public court."
+    },
+
+    "termination for convenience": {
+      "risk_level": "High",
+      "description": "The other party can end the agreement without giving a strong reason."
+    },
+
+    "automatic renewal": {
+      "risk_level": "Medium",
+      "description": "The agreement may renew automatically unless cancelled in time."
+    },
+
+    "late payment penalty": {
+      "risk_level": "Medium",
+      "description": "Additional fees may be charged if payments are delayed."
+    },
+
+    "unlimited liability": {
+      "risk_level": "High",
+      "description": "You could be responsible for very large financial losses."
+    },
+
+    "data sharing": {
+      "risk_level": "Medium",
+      "description": "Your personal information may be shared with third parties."
+    },
+
+    "confidentiality": {
+      "risk_level": "Low",
+      "description": "You may be restricted from sharing certain information."
+    },
+
+    "service suspension": {
+      "risk_level": "Medium",
+      "description": "The provider may suspend services under certain conditions."
+    }
+  }
+}
